@@ -8,12 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
+//import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
-import { ThemeToggle } from '@/components/theme-toggle';
 
 declare global {
   interface Window {
@@ -380,24 +379,14 @@ function App() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-4 py-10">
-        <div className="mx-auto w-full max-w-lg space-y-8">
+      <div className="w-[600px] mx-auto px-4 py-10">
+        <div className="mx-auto w-full space-y-8">
           {/* Header */}
-          <div className="text-center mb-8">
-            <h1 className="text-2xl font-semibold mb-2">AO Messages</h1>
-            <p className="text-sm text-muted-foreground">
-              Send messages to AO processes using your Ethereum wallet
-            </p>
-          </div>
-
-          <div className="absolute top-4 right-4">
-            <ThemeToggle />
-          </div>
 
           <div className="space-y-6">
             {/* Wallet Connection Card */}
-            <Card className="p-6">
-              <CardContent className="p-0">
+            <Card className="">
+              <CardContent className="p-6 my-[20px] mx-[10px] ">
                 <h2 className="text-lg font-medium mb-4">Wallet Connection</h2>
                 {!wallet.connected ? (
                   <Button onClick={connectWallet} className="w-full h-10">
@@ -430,16 +419,17 @@ function App() {
 
             {/* Message Form Card */}
             {wallet.connected && (
-              <Card className="p-6">
-                <CardContent className="p-0 space-y-4">
-                  <h2 className="text-lg font-medium">Send Message to AO</h2>
+              <Card className="w-[600px] mx-auto">
+                <CardContent className="p-6 space-y-5 y-[20px] mx-[10px]">
+                  <h2 className="text-lg font-medium mb-1">Send Message to AO</h2>
                   {/* Process ID */}
-                  <div className="space-y-2">
+                  <div className="">
                     <Label htmlFor="processId" className="text-sm font-normal">
                       Process ID
                     </Label>
                     <Input
                       id="processId"
+                      data-testid="process-id"
                       value={messageState.processId}
                       onChange={e =>
                         setMessageState(prev => ({
@@ -448,7 +438,7 @@ function App() {
                         }))
                       }
                       placeholder="Enter AO Process ID"
-                      className="h-10 text-sm"
+                      className="my-[8px] py-[8px] h-10"
                     />
                   </div>
 
@@ -459,6 +449,7 @@ function App() {
                     </Label>
                     <Textarea
                       id="content"
+                      data-testid="content"
                       value={messageState.content}
                       onChange={e =>
                         setMessageState(prev => ({
@@ -468,15 +459,15 @@ function App() {
                       }
                       placeholder="Enter your message"
                       rows={4}
-                      className="text-sm resize-none"
+                      className="resize-none"
                     />
                   </div>
-
+                  <div className="h-5">&nbsp;</div>
                   {/* Custom Tags Section */}
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <Label className="text-sm font-normal">Custom Tags</Label>
-                      <div className="flex items-center gap-2">
+                      <Label className="text-sm font-medium">Custom Tags</Label>
+                      <div className="flex items-center gap-3">
                         <span className="text-xs text-muted-foreground">
                           {messageState.customTags.length}/20
                         </span>
@@ -485,9 +476,10 @@ function App() {
                             onClick={clearTags}
                             variant="ghost"
                             size="sm"
-                            className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/5 transition-colors"
+                            className="h-7 px-2 text-xs text-destructive hover:text-destructive hover:bg-destructive/5 transition-colors"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-3 h-3 mr-1" />
+                            Clear All
                           </Button>
                         )}
                       </div>
@@ -495,23 +487,25 @@ function App() {
 
                     {/* Tag List */}
                     {messageState.customTags.length > 0 && (
-                      <div className="space-y-2 sm:space-y-3">
+                      <div className="space-y-4">
                         {messageState.customTags.map(tag => (
                           <Card
                             key={tag.id}
-                            className="p-3 sm:p-4 shadow-sm border-border/40"
+                            data-testid="tag-row"
+                            className="p-4 shadow-sm border-border/50 bg-muted/5"
                           >
-                            <div className="flex flex-col sm:flex-row sm:items-start gap-3">
-                              <div className="flex-1 space-y-1.5 sm:space-y-2">
-                                <div className="space-y-1 sm:space-y-1.5">
+                            <div className="flex items-start gap-3">
+                              <div className="flex-1 grid grid-cols-2 gap-3">
+                                <div className="space-y-1.5">
                                   <Label
                                     htmlFor={`tag-name-${tag.id}`}
-                                    className="text-xs font-medium text-muted-foreground/90"
+                                    className="text-xs font-medium text-muted-foreground"
                                   >
-                                    Tag Name
+                                    Name
                                   </Label>
                                   <Input
                                     id={`tag-name-${tag.id}`}
+                                    data-testid="tag-name"
                                     value={tag.name}
                                     onChange={e =>
                                       updateTag(tag.id, 'name', e.target.value)
@@ -524,9 +518,9 @@ function App() {
                                         : undefined
                                     }
                                     className={cn(
-                                      'h-9 sm:h-10 text-xs sm:text-[14px] border-border/60 focus:border-border focus:ring-2 focus:ring-ring/20 transition-all',
+                                      'h-9 text-sm',
                                       tagValidationErrors[tag.id] &&
-                                        'border-destructive'
+                                        'border-destructive focus:ring-destructive'
                                     )}
                                     list={`suggestions-${tag.id}`}
                                   />
@@ -536,47 +530,48 @@ function App() {
                                     ))}
                                   </datalist>
                                 </div>
-                              </div>
-                              <div className="flex-1 space-y-1.5 sm:space-y-2">
-                                <div className="space-y-1 sm:space-y-1.5">
+                                <div className="space-y-1.5">
                                   <Label
                                     htmlFor={`tag-value-${tag.id}`}
-                                    className="text-xs font-medium text-muted-foreground/90"
+                                    className="text-xs font-medium text-muted-foreground"
                                   >
-                                    Tag Value
+                                    Value
                                   </Label>
                                   <Input
                                     id={`tag-value-${tag.id}`}
+                                    data-testid="tag-value"
                                     value={tag.value}
                                     onChange={e =>
                                       updateTag(tag.id, 'value', e.target.value)
                                     }
                                     placeholder="Tag value"
                                     className={cn(
-                                      'h-9 sm:h-10 text-xs sm:text-[14px] border-border/60 focus:border-border focus:ring-2 focus:ring-ring/20 transition-all',
+                                      'h-9 text-sm',
                                       tagValidationErrors[tag.id] &&
-                                        'border-destructive'
+                                        'border-destructive focus:ring-destructive'
                                     )}
                                   />
                                 </div>
                               </div>
                               <Button
                                 onClick={() => removeTag(tag.id)}
+                                data-testid="remove-tag"
                                 variant="ghost"
                                 size="sm"
-                                className="mt-0 sm:mt-6 h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/5 transition-colors self-start sm:self-auto"
+                                className="h-9 w-9 p-0 mt-6 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                                aria-label="Remove tag"
                               >
                                 <X className="w-4 h-4" />
                               </Button>
                             </div>
                             {tagValidationErrors[tag.id] && (
                               <Alert
-                                className="mt-2 sm:mt-3"
+                                className="mt-3 py-2"
                                 variant="destructive"
                               >
                                 <AlertDescription
                                   id={`tag-error-${tag.id}`}
-                                  className="text-xs sm:text-[13px]"
+                                  className="text-xs"
                                 >
                                   {tagValidationErrors[tag.id]}
                                 </AlertDescription>
@@ -587,12 +582,14 @@ function App() {
                       </div>
                     )}
 
+                    <div className="h-5">&nbsp;</div>
                     {/* Add Tag Button */}
                     <Button
                       onClick={addTag}
+                      data-testid="add-tag"
                       disabled={messageState.customTags.length >= 20}
                       variant="outline"
-                      className="w-full h-9 sm:h-10 border-dashed border-border/60 hover:border-border hover:bg-muted/30 transition-all font-medium text-xs sm:text-[14px]"
+                      className="w-full h-10 border-dashed hover:bg-muted/50 transition-colors"
                     >
                       <Plus className="w-4 h-4 mr-2" />
                       Add Custom Tag
@@ -600,29 +597,26 @@ function App() {
 
                     {/* General validation errors */}
                     {tagValidationErrors.general && (
-                      <Alert variant="destructive">
-                        <AlertDescription className="text-xs sm:text-[13px]">
+                      <Alert variant="destructive" className="py-2">
+                        <AlertDescription className="text-xs">
                           {tagValidationErrors.general}
                         </AlertDescription>
                       </Alert>
                     )}
 
                     {/* Default tags info */}
-                    <Alert className="border-border/40 bg-muted/20">
-                      <AlertDescription className="text-xs sm:text-[13px] text-muted-foreground/90">
+                    <Alert className="border-muted bg-muted/30">
+                      <AlertDescription className="text-xs text-muted-foreground">
                         <span className="font-medium">
-                          Default tags included:
+                          Default tags:
                         </span>{' '}
-                        Action=Send-Message, From-Ethereum=
-                        <Badge
-                          variant="secondary"
-                          className="ml-1 font-mono text-xs px-2 py-0.5 bg-background/60 border border-border/40"
-                        >
+                        From-Ethereum=
+                        <span className="font-mono ml-1">
                           {wallet.address?.slice(0, 6)}...
                           {wallet.address?.slice(
                             Math.max(0, (wallet.address?.length || 0) - 4)
                           )}
-                        </Badge>
+                        </span>
                       </AlertDescription>
                     </Alert>
                   </div>
@@ -645,7 +639,10 @@ function App() {
 
             {/* Result/Error Messages */}
             {(messageState.result || messageState.error) && (
-              <Alert variant={messageState.error ? 'destructive' : 'default'}>
+              <Alert 
+                variant={messageState.error ? 'destructive' : 'default'}
+                className="w-[500px] mx-auto"
+              >
                 <AlertDescription className="text-sm">
                   {messageState.error || messageState.result}
                 </AlertDescription>
@@ -654,9 +651,9 @@ function App() {
           </div>
 
           {/* Footer */}
-          <footer className="text-center mt-8">
+          <footer className="text-center mt-12 pb-4">
             <p className="text-xs text-muted-foreground">
-              Ethereum-AO Bridge v1.0.0 | Solution 1: Monolithic SPA
+              AO Messages (w MetaMask) v1.0.0
             </p>
           </footer>
         </div>
