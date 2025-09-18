@@ -85,14 +85,28 @@ function App() {
     if (!window.ethereum) return;
 
     try {
+      // Add a small delay to ensure provider is initialized
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       const accounts = await window.ethereum.request({
         method: 'eth_accounts',
       });
-      if (accounts.length > 0) {
-        await connectWallet();
+      if (accounts && accounts.length > 0) {
+        // Auto-connect if already authorized
+        const provider = new Web3Provider(window.ethereum);
+        const ethSigner = new InjectedEthereumSigner(provider);
+        await ethSigner.setPublicKey();
+
+        setWallet({
+          connected: true,
+          address: accounts[0],
+          signer: ethSigner,
+          provider,
+        });
       }
     } catch (error) {
       console.error('Error checking wallet connection:', error);
+      // Don't show error for auto-connection check
     }
   };
 
@@ -114,9 +128,22 @@ function App() {
     }
 
     try {
+      // First ensure we have the ethereum provider properly initialized
+      if (window.ethereum._metamask) {
+        // Force MetaMask to be the selected wallet if multiple wallets are installed
+        window.ethereum.autoRefreshOnNetworkChange = false;
+      }
+
+      // Request accounts with a small delay to ensure provider is ready
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       const accounts = await window.ethereum.request({
         method: 'eth_requestAccounts',
       });
+
+      if (!accounts || accounts.length === 0) {
+        throw new Error('No accounts found. Please unlock MetaMask.');
+      }
 
       const provider = new Web3Provider(window.ethereum);
       const ethSigner = new InjectedEthereumSigner(provider);
@@ -131,9 +158,22 @@ function App() {
 
       setMessageState(prev => ({ ...prev, error: null }));
     } catch (error: any) {
+      console.error('Wallet connection error:', error);
+      
+      // Provide more specific error messages
+      let errorMessage = 'Failed to connect wallet';
+      
+      if (error.code === 4001) {
+        errorMessage = 'Connection request was rejected. Please try again.';
+      } else if (error.code === -32002) {
+        errorMessage = 'A connection request is already pending. Please check MetaMask.';
+      } else if (error.message) {
+        errorMessage = `Failed to connect: ${error.message}`;
+      }
+      
       setMessageState(prev => ({
         ...prev,
-        error: `Failed to connect wallet: ${error.message}`,
+        error: errorMessage,
       }));
     }
   };
